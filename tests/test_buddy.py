@@ -263,19 +263,25 @@ print("9. a pack loads the same readout, rotation and baseline, and the mind run
 mb = Mind(brain, cfg, os.path.join(d, "brake"), say=lambda s: None)
 mb.foresight = False                                    # the brake then judges by the last thought's gist
 mb.step()
+mb.step()
 assert mb.phi is not None and mb.gists and mb.thoughts[-1]["brake"] == 0.0          # fatigue still short
-mb.phi = mb.prev_G / mb.prev_G.norm()                   # as if it had dwelt on exactly this gist for long
+_d = mb.prev_G - mb.gmean
+mb.phi = _d / _d.norm()                                 # as if it had dwelt on exactly this (centred) gist for long
+mb.wander_left = 0                                      # a normal thought (the brake rests while wandering)
 mb.step()
 th = mb.thoughts[-1]
 assert th["overlap"] > cfg.brake_theta and th["brake"] > 0, th
 mb.cfg.brake = False
-mb.phi = mb.prev_G / mb.prev_G.norm()
+_d = mb.prev_G - mb.gmean
+mb.phi = _d / _d.norm()
+mb.wander_left = 0
 mb.step()
 assert mb.thoughts[-1]["brake"] == 0.0
 mb.cfg.brake = True
 mb.save()
 mb2 = Mind(brain, cfg, os.path.join(d, "brake"), say=lambda s: None)
 assert mb2.phi is not None and torch.allclose(mb2.phi.cpu(), mb.phi.cpu())
+assert torch.allclose(mb2.gmean.cpu(), mb.gmean.cpu())
 print("10. the gist brake acts on a long fatigue along the coming gist, not otherwise; it survives a restart: ok")
 
 # 11. the circle score tells a groove from a circle

@@ -75,7 +75,47 @@ What would count as failure:
 - it wanders without ever returning (that is noise, not circling);
 - the text gets strange, which means the brake is pushing too hard. Then lower `brake_dose` in `buddy/mind.py`.
 
-Results go to `results/measure_<time>.json`. Nothing is claimed here until that file exists from the real model.
+Results go to `results/measure_<time>.json`, and the gists to `results/measure_<time>_gists.npz` so a run can be
+scored again (`python measure.py --rescore <file>`).
+
+## Round 1 (2026-12-11): the test did not test what it meant to
+
+`results/measure_20261211_1229.json`: 2 seeds x 120 thoughts, brake off and on, Qwen3-1.7B on an RTX 3060.
+
+| score (raw gists) | brake off | brake on |
+| --- | --- | --- |
+| groove share (same > 0.9) | 0.017 | 0.009 |
+| longest groove | 5 | 3 |
+| mean sameness | 0.773 | 0.786 |
+| topics (tau 0.8) | 42.5 | 27.0 |
+| switches / returns | 57.5 / 16.0 | 43.5 / 17.5 |
+| mean dwell | 2.05 | 2.86 |
+| order percentile | 0.91 | 0.90 |
+| brake used | 0 | 72% of thoughts |
+
+What went wrong, from the run's own files:
+
+- **The fatigue was always long.** Every thought's gist shares one big direction, the notebook's general tone, so
+  the fatigue vector sat at 0.80 *even with the brake off*, and the overlap was above the threshold almost always.
+  The brake fired on 72% of thoughts and pushed against the tone, not against a groove. As a steady push in one
+  direction it made the thoughts slightly *more* alike (sameness 0.77 → 0.79, fewer topics, longer dwell): the
+  opposite of the prediction.
+- **The score had the same blind spot.** The braked run with seed 1 spends a whole page on "communication" in
+  different words, a plain groove, yet scored as almost no groove (raw sameness above 0.9 on 0% of thoughts),
+  because the shared tone dominates every raw comparison.
+- **The order percentile (~0.9) is the same in both arms**, so it says nothing about the brake. It is also what any
+  slow drift through gist space would give.
+
+This is the mistake the cortex model had already warned about. Martinotti cells there had to respond only to
+bursting *above the background* (FieldAndTheNeuron, `theta_mc`), or they braked everything. Here the background is
+the tone shared by all gists.
+
+**Fixed for round 2.**
+- The brake now measures fatigue on gists minus their slow running mean (`brake_center`). For thoughts that vary,
+  its length sits near 0.28, the noise floor of a running mean of unrelated directions. Only real dwelling pushes it
+  past the threshold (0.45).
+- The score now has a CENTRED view (the run's mean gist subtracted), shown first in the table.
+- Round 1's gists were not saved, so it cannot be re-scored. From now on they are.
 
 ## Run it
 

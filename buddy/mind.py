@@ -127,6 +127,10 @@ class Config:
     # (dwelling), short when they vary. When the coming thought lies along a long phi, it pushes away from it.
     brake = True
     brake_rate = 0.15     # how fast the fatigue builds and fades (per thought)
+    brake_center = 0.03   # the fatigue is measured on gists minus their slow running mean (rate per thought): all
+                          # its gists share one big direction (the notebook's tone), and on raw gists the fatigue sat
+                          # at 0.8 and the brake fired on 72% of thoughts, pushing against that tone, not a groove.
+                          # With centred gists, thoughts that vary give |phi| ~0.28; only dwelling makes it long.
     brake_theta = 0.45    # the fatigue must exceed this (overlap x length) before the brake acts
     brake_dose = 0.5      # max brake push, x mean |h| at the push layer (the frame push max is `dose`)
     wander_tokens = 200   # notebook context while wandering (short: less of the old thread to copy)
@@ -179,6 +183,7 @@ class Mind:
         self.prev_G = None
         self.habit = None                  # running mean of its own thought gists (what it usually thinks)
         self.phi = None                    # the gist brake's fatigue vector (see Config.brake)
+        self.gmean = None                  # slow running mean of its gists: the background the fatigue is above
         self.gists = []                    # every thought's gist, kept in memory for measure.py
         self.stale = 0
         self.wander_left = 0
@@ -418,7 +423,8 @@ class Mind:
         if c.brake and self.phi is not None and not wandering:
             Gc = G if pf is not None else self.prev_G
             if Gc is not None:
-                overlap = float((Gc * self.phi).sum() / (Gc.norm() + 1e-9))      # = cos(Gc, phi) x |phi|
+                Gd = Gc - self.gmean if self.gmean is not None else Gc
+                overlap = float((Gd * self.phi).sum() / (Gd.norm() + 1e-9))      # = cos(Gc - mean, phi) x |phi|
                 if overlap > c.brake_theta:
                     brake = c.brake_dose * min(1.0, (overlap - c.brake_theta) / (1.0 - c.brake_theta))
         # write the thought: frame push toward D when drifting, brake push away from phi when dwelling
@@ -460,8 +466,13 @@ class Mind:
         same = None if self.prev_G is None else float((G * self.prev_G).sum() / (G.norm() * self.prev_G.norm() + 1e-9))
         self.prev_G = G
         self.habit = G.clone() if self.habit is None else (1 - c.habit) * self.habit + c.habit * G
-        Gu = G / (G.norm() + 1e-9)
-        self.phi = Gu * c.brake_rate if self.phi is None else (1 - c.brake_rate) * self.phi + c.brake_rate * Gu
+        if self.gmean is None:
+            self.gmean = G.clone()
+        else:
+            Gd = G - self.gmean
+            Gu = Gd / (Gd.norm() + 1e-9)
+            self.phi = Gu * c.brake_rate if self.phi is None else (1 - c.brake_rate) * self.phi + c.brake_rate * Gu
+            self.gmean = (1 - c.brake_center) * self.gmean + c.brake_center * G
         self.gists.append(G.detach().float().cpu())
         with self.lock:
             self.notebook += text
@@ -478,7 +489,8 @@ class Mind:
                                   "dialogue": bool(self.dialogue.search(text)),
                                   "presence_foreseen": None if pf is None else round(pf, 3),
                                   "presence": round(p, 3), "gain": round(gain, 3), "concepts": concepts,
-                                  "brake": round(brake, 3), "fatigue": round(float(self.phi.norm()), 3),
+                                  "brake": round(brake, 3),
+                                  "fatigue": None if self.phi is None else round(float(self.phi.norm()), 3),
                                   "overlap": None if overlap is None else round(overlap, 3),
                                   "imagined": imagined, "rep3": round(r3, 3), "novelty": round(novelty, 3),
                                   "sameness": None if same is None else round(same, 3)})
@@ -739,11 +751,12 @@ class Mind:
             frames = {k: v for k, v in self.frames.items()}
             D = None if self.D is None else self.D.detach().cpu()
             phi = None if self.phi is None else self.phi.detach().cpu()
+            gmean = None if self.gmean is None else self.gmean.detach().cpu()
         tmp = os.path.join(self.dir, "mind.json.tmp")
         with open(tmp, "w", encoding="utf-8") as f:
             json.dump(st, f)
         os.replace(tmp, os.path.join(self.dir, "mind.json"))
-        torch.save({"frames": frames, "D": D, "phi": phi}, os.path.join(self.dir, "frames.pt"))
+        torch.save({"frames": frames, "D": D, "phi": phi, "gmean": gmean}, os.path.join(self.dir, "frames.pt"))
 
     def load(self):
         p = os.path.join(self.dir, "mind.json")
@@ -758,5 +771,6 @@ class Mind:
             self.frames = {int(k): v for k, v in f["frames"].items()}
             self.D = None if f["D"] is None else f["D"].to(self.b.dev)
             self.phi = None if f.get("phi") is None else f["phi"].to(self.b.dev)
+            self.gmean = None if f.get("gmean") is None else f["gmean"].to(self.b.dev)
         self.say(f"[mind] woke up with {len(self.threads)} threads, {len(self.thoughts)} recent thoughts, "
                  f"{len(self.chat)} chat lines")
