@@ -1,0 +1,177 @@
+{
+ "args": {
+  "thoughts": 120,
+  "seeds": 2,
+  "pack": "",
+  "device": "cuda",
+  "smoke": false
+ },
+ "runs": [
+  {
+   "seed": 0,
+   "brake": false,
+   "score": {
+    "thoughts": 120,
+    "mean_sameness": 0.771,
+    "groove_share": 0.017,
+    "longest_groove": 5,
+    "distinct_4grams": 0.962,
+    "tau0.7": {
+     "topics": 12,
+     "switches": 19,
+     "returns": 8,
+     "return_share": 0.421,
+     "mean_dwell": 6.0,
+     "order_percentile": 0.964,
+     "n_order": 8
+    },
+    "tau0.8": {
+     "topics": 43,
+     "switches": 57,
+     "returns": 15,
+     "return_share": 0.263,
+     "mean_dwell": 2.07,
+     "order_percentile": 0.929,
+     "n_order": 15
+    },
+    "brake_share": 0.0,
+    "threads": 10
+   }
+  },
+  {
+   "seed": 0,
+   "brake": true,
+   "score": {
+    "thoughts": 120,
+    "mean_sameness": 0.788,
+    "groove_share": 0.017,
+    "longest_groove": 3,
+    "distinct_4grams": 0.963,
+    "tau0.7": {
+     "topics": 6,
+     "switches": 22,
+     "returns": 17,
+     "return_share": 0.773,
+     "mean_dwell": 5.22,
+     "order_percentile": 0.897,
+     "n_order": 17
+    },
+    "tau0.8": {
+     "topics": 33,
+     "switches": 54,
+     "returns": 22,
+     "return_share": 0.407,
+     "mean_dwell": 2.18,
+     "order_percentile": 0.929,
+     "n_order": 22
+    },
+    "brake_share": 0.733,
+    "threads": 10
+   }
+  },
+  {
+   "seed": 1,
+   "brake": false,
+   "score": {
+    "thoughts": 120,
+    "mean_sameness": 0.775,
+    "groove_share": 0.017,
+    "longest_groove": 5,
+    "distinct_4grams": 0.968,
+    "tau0.7": {
+     "topics": 9,
+     "switches": 22,
+     "returns": 14,
+     "return_share": 0.636,
+     "mean_dwell": 5.22,
+     "order_percentile": 0.918,
+     "n_order": 14
+    },
+    "tau0.8": {
+     "topics": 42,
+     "switches": 58,
+     "returns": 17,
+     "return_share": 0.293,
+     "mean_dwell": 2.03,
+     "order_percentile": 0.887,
+     "n_order": 17
+    },
+    "brake_share": 0.0,
+    "threads": 10
+   }
+  },
+  {
+   "seed": 1,
+   "brake": true,
+   "score": {
+    "thoughts": 120,
+    "mean_sameness": 0.784,
+    "groove_share": 0.0,
+    "longest_groove": 3,
+    "distinct_4grams": 0.93,
+    "tau0.7": {
+     "topics": 5,
+     "switches": 18,
+     "returns": 14,
+     "return_share": 0.778,
+     "mean_dwell": 6.32,
+     "order_percentile": 0.917,
+     "n_order": 14
+    },
+    "tau0.8": {
+     "topics": 21,
+     "switches": 33,
+     "returns": 13,
+     "return_share": 0.394,
+     "mean_dwell": 3.53,
+     "order_percentile": 0.877,
+     "n_order": 13
+    },
+    "brake_share": 0.717,
+    "threads": 10
+   }
+  }
+ ],
+ "summary": {
+  "mean sameness": {
+   "off": 0.773,
+   "on": 0.786
+  },
+  "groove share (same > 0.9)": {
+   "off": 0.017,
+   "on": 0.009
+  },
+  "longest groove (thoughts)": {
+   "off": 5.0,
+   "on": 3.0
+  },
+  "distinct 4-grams": {
+   "off": 0.965,
+   "on": 0.947
+  },
+  "topics (tau 0.8)": {
+   "off": 42.5,
+   "on": 27.0
+  },
+  "switches": {
+   "off": 57.5,
+   "on": 43.5
+  },
+  "returns": {
+   "off": 16.0,
+   "on": 17.5
+  },
+  "mean dwell": {
+   "off": 2.05,
+   "on": 2.855
+  },
+  "order percentile (0.5 = none)": {
+   "off": 0.908,
+   "on": 0.903
+  },
+  "brake used (share)": {
+   "off": 0.0,
+   "on": 0.725
+  }
+ }
+}
