@@ -1,0 +1,94 @@
+# LilBuddy3 (experimental)
+
+![pic](lil.png)
+
+[LilBuddy2](https://github.com/anttiluode/LilBuddy2) with one new part: a **gist brake**, a Martinotti-like fatigue on
+whatever it keeps dwelling on. It is the experiment that
+[FieldAndTheNeuron](https://github.com/anttiluode/FieldAndTheNeuron) ended with. **Status: built and checked on a
+tiny test model; not yet run on the real one.** The question is whether it turns LilBuddy's grooves into circles.
+
+## Why
+
+LilBuddy gets stuck in grooves: the same thought comes back again and again (similarity around 0.9 from one thought
+to the next), as in the "I am a machine" countdown or the walks in the park "again". FieldAndTheNeuron explained
+grooves as a balance:
+
+- **A field favours what made it.** Here, the notebook text: what LilBuddy wrote pulls it back to the same place.
+- **An activity-driven brake unseats the incumbent.** In cortex, Martinotti cells are recruited the longer a group
+  has been bursting.
+- **Field stronger than brake gives stuck; brake strong enough gives circling.** In circling, a thought holds for a
+  while, tires, and hands over. The next one is usually a neighbour: the one the field already half-supports.
+
+LilBuddy already had a brake, the copy block, but it acts on the **words**, not on the **gist**. So the same thought
+came back in other words ("Anttti", "a sense của direction"), exactly as FieldAndTheNeuron's D6 predicts for a veto
+on the surface. The gist brake acts on the gist.
+
+## How it works
+
+After every thought, a fatigue vector is updated:
+
+    phi <- (1 - r) * phi + r * unit(gist)          r = brake_rate = 0.15
+
+`phi` grows long when the gists keep pointing the same way (dwelling) and stays short when they vary. That is
+Martinotti facilitation: it builds up with sustained activity and fades when activity changes.
+
+Before writing a thought, it checks whether the coming thought is the one it has been dwelling on. The coming thought
+is the silent look-ahead's gist, or the last thought's if foresight is off:
+
+    overlap = cos(coming gist, phi) * |phi|
+    brake   = brake_dose * clip((overlap - theta) / (1 - theta), 0, 1)     theta = 0.45, brake_dose = 0.5
+
+The brake pushes **away** from `phi`, through the same rotated "later" channel at layer 9 as the frame push. The two
+are added:
+
+    push = gain * unit(D R) - brake * unit(phi R)
+
+The frame push still pulls back when it drifts, and the brake pushes away when it dwells. On the page there are two
+new meters, **fatigue** and **brake**, and thoughts written under the brake are marked. The **gist brake** switch
+turns it off.
+
+The hand-written thread rules from LilBuddy (end a thread when it loops or runs dry, wander, return to an unfinished
+one) are unchanged, so the comparison below is the brake alone.
+
+## Measure it
+
+```
+pip install -r requirements.txt
+python measure.py                          # 2 seeds x (brake off, brake on) x 120 thoughts, unattended
+python measure.py --thoughts 60 --seeds 1  # quicker
+```
+
+On a GPU the full run takes roughly 40 minutes. It starts LilBuddy fresh with the brake off and on, from the same
+seeds, lets it think alone, and scores each run from the gists of its thoughts (`buddy/circles.py`):
+
+| score | what it says | prediction with the brake on |
+| --- | --- | --- |
+| groove share | thoughts more than 0.9 alike to the previous one | lower |
+| longest groove | longest run of thoughts more than 0.85 alike | shorter |
+| topics, switches, mean dwell | gists clustered into topics; how often it changes topic, how long it stays | more switches, shorter dwell |
+| returns | switches back into a topic it had already left | more: going round, not only onward |
+| order percentile | when it returns, how similar the topic it returns to is to the one it left (0.5 = no preference) | above 0.5 |
+| distinct 4-grams | how much new wording there is | higher |
+
+What would count as failure:
+- the scores do not move;
+- it wanders without ever returning (that is noise, not circling);
+- the text gets strange, which means the brake is pushing too hard. Then lower `brake_dose` in `buddy/mind.py`.
+
+Results go to `results/measure_<time>.json`. Nothing is claimed here until that file exists from the real model.
+
+## Run it
+
+```
+python lilbuddy.py                 # opens http://127.0.0.1:7860; the brake is on
+python lilbuddy.py --no_brake      # as LilBuddy2
+python tests/test_buddy.py         # plumbing checks on a tiny random model, including the brake and the score
+```
+
+Everything else (the pack downloaded from huggingface.co/Aluode/LilBuddyLenses, the notebook, foresight,
+real-memory marks, heard/said, keep/tell/ask, `--public`) is as in LilBuddy2, whose README explains it.
+
+## Credits
+
+Antti Luode (PerceptionLab): the question and the direction. Sol (ChatGPT) and Neon (Gemini): critiques. Claude
+(Opus 5.5): built it. Do not hype. Do not lie. Just show.
