@@ -100,13 +100,14 @@ def report(runs, a, gists):
             ("TEXT AND BRAKE", None),
             ("  distinct 4-grams", ("distinct_4grams",)), ("  brake used (share)", ("brake_share",))]
     print(f"\n{'':34s}{'brake off':>12s}{'brake on':>12s}")
-    summary = {}
+    summary, section = {}, ""
     for name, path in rows:
         if path is None:
             print(name)
+            section = name.split()[0].lower()
             continue
         off, on = avg(False, path), avg(True, path)
-        summary[name.strip()] = {"off": off, "on": on}
+        summary[f"{section}: {name.strip()}"] = {"off": off, "on": on}
         print(f"{name:34s}{str(off):>12s}{str(on):>12s}")
     if gists is None:
         return

@@ -117,6 +117,38 @@ the tone shared by all gists.
 - The score now has a CENTRED view (the run's mean gist subtracted), shown first in the table.
 - Round 1's gists were not saved, so it cannot be re-scored. From now on they are.
 
+## Round 2 (2026-12-11): grooves broken; circling not shown
+
+`results/measure_20261211_1521.json` (+ `_gists.npz`): the same setup, with the centred brake and score. The score's
+thresholds were fixed before this run.
+
+| centred score | brake off | brake on | the two seeds (off → on) |
+| --- | --- | --- | --- |
+| brake used | 0 | 10% of thoughts | 11%, 9% |
+| mean sameness | 0.49 | 0.39 | 0.45 → 0.34, 0.53 → 0.44 |
+| groove share (same > 0.5) | 0.58 | 0.35 | 0.46 → 0.26, 0.70 → 0.44 |
+| longest groove (same > 0.4) | 18.5 | 7.0 | 13 → 5, 24 → 9 |
+| topics (tau 0.5) | 33 | 59 | 43 → 58, 23 → 60 |
+| switches | 52 | 81.5 | 68 → 91, 36 → 72 |
+| mean dwell | 2.49 | 1.47 | 1.74 → 1.30, 3.24 → 1.64 |
+| returns | 26.5 | 32 | 26 → 34, 14 → 13 |
+| returns / switches | 0.38 | 0.28 | 0.38 → 0.37, 0.39 → 0.18 |
+| order percentile | 0.83 | 0.79 | |
+| distinct 4-grams | 0.93 | 0.96 | 0.905 → 0.954, 0.959 → 0.960 |
+
+- **The fix worked as meant.** The brake now acts on about 10% of thoughts, when it really is dwelling.
+- **Grooves: held, in both seeds.** The longest groove went from 13 to 5 and from 24 to 9 thoughts, and the share of
+  groove thoughts fell by about 40%. The text did not get strange: the braked seed-1 run wrote a numbered story
+  ("LilBuddy leaves the town..."), the unbraked one an essay on the environment, both coherent. Wording got a little
+  more varied.
+- **Circling: not shown.** It switched topics more and found many more topics, but the share of switches that went
+  *back* to an earlier topic did not rise (0.38 → 0.37 in one seed, 0.39 → 0.18 in the other). With the brake it
+  mostly moved *onward*. FieldAndTheNeuron says circling needs both a brake and a field that pulls back toward what
+  is already half-active. Here the pull back is weak: the frame push fired on about 10 of 120 thoughts in these runs.
+  So the brake alone gives wandering onward; circles would need a stronger pull back.
+- **The order percentile** (about 0.8) is high in both arms. It is a property of how LilBuddy drifts, not of the brake.
+- Two seeds of 120 thoughts each: a clear direction, not a precise size.
+
 ## Run it
 
 ```
