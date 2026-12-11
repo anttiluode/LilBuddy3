@@ -1,5 +1,8 @@
 # LilBuddy3 (experimental)
 
+EDIT: LilBuddy4 exists. https://github.com/anttiluode/LilBuddy4 lilbuddy 4 can read one headline from 
+hackernews or ask for time or talk to smaller gemma model.
+
 ![pic](lil.png)
 
 [LilBuddy2](https://github.com/anttiluode/LilBuddy2) with one new part: a **gist brake**, a Martinotti-like fatigue on
